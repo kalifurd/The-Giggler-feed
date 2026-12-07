@@ -1,2 +1,2 @@
 # The-Giggler-feed
-A social medai feed of stuff to make you laugh
+A social media feed of stuff to make you laugh
