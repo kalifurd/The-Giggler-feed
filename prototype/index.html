@@ -34,6 +34,7 @@
     button:focus-visible { outline: 3px solid #8a5a00; outline-offset: 2px; }
     small { color: #625747; }
     nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .caught-up { text-align: center; padding: 24px 12px; color: #625747; }
   </style>
 </head>
 <body>
@@ -111,7 +112,11 @@
       const visible = POSTS
         .filter(p => activeCategory === 'All' || p.category === activeCategory)
         .sort((a, b) => b.postedAt.localeCompare(a.postedAt)); // newest first
-      feed.replaceChildren(...visible.map(renderPost));
+      // Natural stopping point: no infinite scroll, just a friendly end of feed.
+      const caughtUp = document.createElement('p');
+      caughtUp.className = 'caught-up';
+      caughtUp.textContent = "You're all caught up! Go make somebody else laugh. We'll be here when you need another giggle.";
+      feed.replaceChildren(...visible.map(renderPost), caughtUp);
     }
 
     document.querySelectorAll('[data-cat]').forEach(button => {
