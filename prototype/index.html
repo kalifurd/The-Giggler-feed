@@ -1,1 +1,129 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giggler prototype</title><style>body{font:18px system-ui;background:#fff8e8;color:#29231d;max-width:680px;margin:auto;padding:24px}h1{font-size:42px;margin-bottom:0}article{background:white;border:1px solid #e6d8bd;border-radius:18px;padding:20px;margin:16px 0}button{font:inherit;border:1px solid #bda984;background:#fff3d4;border-radius:20px;padding:8px 14px;cursor:pointer}button[aria-pressed=true]{background:#ffd36a}small{color:#625747}nav{display:flex;gap:8px;flex-wrap:wrap}</style><header><h1>Giggler 😆</h1><p>Life is serious enough. Come have a giggle.</p><small>Local demo · fictional posts · no accounts or uploads</small></header><nav aria-label="Categories"><button data-cat="All" aria-pressed="true">All</button><button data-cat="Animals" aria-pressed="false">Animals</button><button data-cat="Dad jokes" aria-pressed="false">Dad jokes</button><button data-cat="Tech" aria-pressed="false">Tech</button></nav><main id="feed"><article data-category="Animals"><small>Animals · demo</small><p>My dog has delegated all household responsibilities to me. He's management now.</p><button class="giggle" aria-pressed="false">😆 Giggle · 0</button></article><article data-category="Dad jokes"><small>Dad jokes · demo</small><p>I told my suitcase there would be no vacation this year. Now I'm dealing with emotional baggage.</p><button class="giggle" aria-pressed="false">😆 Giggle · 0</button></article><article data-category="Tech"><small>Tech · demo</small><p>Fixed one bug. Two more showed up to attend the funeral.</p><button class="giggle" aria-pressed="false">😆 Giggle · 0</button></article></main><footer>Be funny, not cruel.</footer><script>document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('article').forEach(a=>a.hidden=b.dataset.cat!=='All'&&a.dataset.category!==b.dataset.cat)});document.querySelectorAll('.giggle').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.textContent='😆 Giggle · '+(on?1:0)});</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giggler prototype</title>
+  <style>
+    body {
+      font: 18px system-ui, sans-serif;
+      background: #fff8e8;
+      color: #29231d;
+      max-width: 680px;
+      margin: auto;
+      padding: 24px;
+    }
+    h1 { font-size: 42px; margin-bottom: 0; }
+    header small { display: block; margin-bottom: 16px; }
+    article {
+      background: white;
+      border: 1px solid #e6d8bd;
+      border-radius: 18px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    button {
+      font: inherit;
+      border: 1px solid #bda984;
+      background: #fff3d4;
+      border-radius: 20px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] { background: #ffd36a; }
+    button:focus-visible { outline: 3px solid #8a5a00; outline-offset: 2px; }
+    small { color: #625747; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Giggler 😆</h1>
+    <p>Life is serious enough. Come have a giggle.</p>
+    <small>Local demo · fictional posts · no accounts or uploads</small>
+  </header>
+
+  <nav aria-label="Categories">
+    <button data-cat="All" aria-pressed="true">All</button>
+    <button data-cat="Animals" aria-pressed="false">Animals</button>
+    <button data-cat="Dad jokes" aria-pressed="false">Dad jokes</button>
+    <button data-cat="Tech" aria-pressed="false">Tech</button>
+  </nav>
+
+  <!-- Posts are rendered from POSTS below, newest first (chronological feed). -->
+  <main id="feed"></main>
+
+  <footer>Be funny, not cruel.</footer>
+
+  <script>
+    // Demo data. In the real app this comes from the backend.
+    const POSTS = [
+      { id: 'p1', category: 'Animals', postedAt: '2026-12-06T18:20:00Z',
+        text: "My dog has delegated all household responsibilities to me. He's management now." },
+      { id: 'p2', category: 'Dad jokes', postedAt: '2026-12-06T19:05:00Z',
+        text: "I told my suitcase there would be no vacation this year. Now I'm dealing with emotional baggage." },
+      { id: 'p3', category: 'Tech', postedAt: '2026-12-06T20:45:00Z',
+        text: 'Fixed one bug. Two more showed up to attend the funeral.' },
+    ];
+
+    // Giggles are kept in localStorage so the demo survives a reload.
+    // One Giggle per post per browser, mirroring "one per user per post".
+    const STORE_KEY = 'giggler-demo-giggles';
+    const giggled = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]'));
+    const saveGiggles = () => localStorage.setItem(STORE_KEY, JSON.stringify([...giggled]));
+
+    let activeCategory = 'All';
+
+    function renderPost(post) {
+      const article = document.createElement('article');
+      article.dataset.category = post.category;
+
+      const meta = document.createElement('small');
+      const time = document.createElement('time');
+      time.dateTime = post.postedAt;
+      time.textContent = new Date(post.postedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+      meta.append(`${post.category} · `, time, ' · demo');
+
+      const text = document.createElement('p');
+      text.textContent = post.text;
+
+      const on = giggled.has(post.id);
+      const count = on ? 1 : 0; // Real app: server-side count across all users.
+      const button = document.createElement('button');
+      button.className = 'giggle';
+      button.setAttribute('aria-pressed', String(on));
+      button.setAttribute('aria-label', `Giggle at "${post.text.slice(0, 40)}…", ${count} ${count === 1 ? 'giggle' : 'giggles'}`);
+      button.textContent = `😆 Giggle · ${count}`;
+      button.addEventListener('click', () => {
+        giggled.has(post.id) ? giggled.delete(post.id) : giggled.add(post.id);
+        saveGiggles();
+        render();
+        document.querySelector(`[data-post="${post.id}"]`)?.focus();
+      });
+      button.dataset.post = post.id;
+
+      article.append(meta, text, button);
+      return article;
+    }
+
+    function render() {
+      const feed = document.getElementById('feed');
+      const visible = POSTS
+        .filter(p => activeCategory === 'All' || p.category === activeCategory)
+        .sort((a, b) => b.postedAt.localeCompare(a.postedAt)); // newest first
+      feed.replaceChildren(...visible.map(renderPost));
+    }
+
+    document.querySelectorAll('[data-cat]').forEach(button => {
+      button.addEventListener('click', () => {
+        activeCategory = button.dataset.cat;
+        document.querySelectorAll('[data-cat]').forEach(b =>
+          b.setAttribute('aria-pressed', String(b === button)));
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

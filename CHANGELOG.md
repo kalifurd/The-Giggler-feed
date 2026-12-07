@@ -1,0 +1,40 @@
+# Changelog
+
+All notable changes to Giggler are logged here, newest first.
+Each entry says what changed, why, and who made it.
+
+## 2026-12-07 — Review fixes on PR #1 (Claude)
+
+Branch: `axiom/giggler-foundation`. Requested by Brad after Claude's review of PR #1.
+Full review: `collab/notes/REVIEW-PR1.md`.
+
+### Changed
+- **prototype/index.html: expanded from one minified line to normal formatting.**
+  Why: one-line files make every future diff unreadable in review.
+- **Posts are now rendered from a small `POSTS` data list, newest first, with timestamps.**
+  Why: the MVP promises a chronological feed; the old prototype had no order or times.
+  This also mirrors how the real backend will feed the page.
+- **Giggles are saved in `localStorage`, so they survive a reload.**
+  Why: makes the demo feel real; it still allows one Giggle per post per browser.
+- **Each Giggle button has its own accessible label naming the post and count.**
+  Why: all three buttons previously had the same name, so screen-reader users couldn't tell them apart.
+- **Visible keyboard focus outline, and focus stays on the Giggle button after clicking.**
+  Why: accessible keyboard UI is one of the foundation's acceptance gates.
+- **Spacing added between the demo notice and the category buttons.**
+- **README.md: fixed typo "medai" → "media".**
+
+### Added
+- `CHANGELOG.md` (this file).
+- `collab/notes/REVIEW-PR1.md`: Claude's review of the foundation PR.
+
+### Tested
+Headless Chrome at 1000px and 360px wide: category filter shows the right posts for All/Animals/Dad jokes/Tech;
+Giggle toggles 0→1→0 by mouse and keyboard; Giggle state survives filter changes and page reload; no script errors.
+
+### Not changed
+`collab/notes/FOUNDATION.md` is left as Axiom wrote it. Suggested changes are in the review for Brad and Axiom to decide.
+
+## 2026-12-06 — Initial foundation (Axiom)
+
+- Added `collab/notes/FOUNDATION.md`: product principles, MVP, proposed stack, acceptance gates.
+- Added `prototype/index.html`: static demo with category filter and Giggle buttons.
